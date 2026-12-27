@@ -203302,7 +203302,15 @@ def run(cmd, tries=3, timeout=900):
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(settle,0); }); else setTimeout(settle,0);
     window.addEventListener('load',function(){ if(!userMoved){ tries=Math.min(tries,60); var y=target(); if(y!=null&&Math.abs(curY()-y)>2) window.scrollTo(0,y); } });
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ if(!userMoved){ var y=target(); if(y!=null&&Math.abs(curY()-y)>2) window.scrollTo(0,y); } });
+  } else if(location.hash){
+    // No saved spot for this address (for example the browser cleared site data): go to the #lesson in the address bar.
+    var goHash=function(){ var id=decodeURIComponent(location.hash.slice(1)); var el=id&&document.getElementById(id); if(!el) return;
+      if(window.__aitbJump) window.__aitbJump(el); else el.scrollIntoView(); };
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(goHash,0); }); else setTimeout(goHash,0);
   }
+  // Keep the address bar on the lesson being read, so a restored tab, a bookmark or history reopens it even without saved data.
+  document.addEventListener('aitb-active',function(e){ var L=e.detail; if(!L||!L.getAttribute) return; var href=L.getAttribute('href');
+    if(href&&href.charAt(0)==='#'&&href.length>1&&location.hash!==href){ try{ history.replaceState(history.state,'',href); }catch(err){} } });
 
   function save(){ if(window.__aitbReset||(saved!=null&&!userMovedG()&&tries<100&&tries>0))return; try{
     var h=curSec(), v;
